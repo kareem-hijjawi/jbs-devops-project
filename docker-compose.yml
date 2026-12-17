@@ -1,0 +1,35 @@
+services:
+  web:
+    build: ./app
+    container_name: jbs_web
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    expose:
+      - "5000"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: jbs_redis
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: jbs_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  redis_data:
