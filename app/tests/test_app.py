@@ -30,3 +30,9 @@ def test_index_endpoint_returns_message(client):
     assert body["message"] == "Hello from the JBS DevOps demo app!"
     assert "hostname" in body
     assert body["redis"] in ("connected", "unavailable")
+
+
+def test_metrics_endpoint(client):
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert b"app_requests_total" in response.data
